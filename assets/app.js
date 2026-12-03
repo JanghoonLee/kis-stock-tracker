@@ -30,6 +30,7 @@
   const el = {
     totalEval: $('#totalEval'),
     dayChange: $('#dayChange'),
+    dayPct: $('#dayPct'),
     totalProfit: $('#totalProfit'),
     profitRate: $('#profitRate'),
     updatedAt: $('#updatedAt'),
@@ -406,8 +407,10 @@
     el.totalEval.textContent = fmtKRW(s.total_eval);
 
     const dayCls = trendClass(s.day_change);
-    el.dayChange.textContent = `${fmtSigned(s.day_change)} (${fmtPct(s.day_rate)})`;
+    el.dayChange.textContent = fmtSigned(s.day_change);
     el.dayChange.className = `cell-value ${dayCls}`;
+    el.dayPct.textContent = fmtPct(s.day_rate);
+    el.dayPct.className = `cell-sub ${dayCls}`;
 
     const pCls = trendClass(s.total_profit);
     el.totalProfit.textContent = fmtSigned(s.total_profit);
