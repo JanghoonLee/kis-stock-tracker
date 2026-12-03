@@ -71,6 +71,14 @@ revoke all on public.portfolio_snapshots from anon, authenticated;
 revoke all on public.fx_rates from anon, authenticated;
 revoke all on sequence public.portfolio_snapshots_id_seq from anon, authenticated;
 
+-- 서비스 롤(Edge Function)에 DML 권한 부여 (RLS는 service_role에 적용되지 않음)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on
+  public.app_secrets, public.kis_credentials, public.kis_tokens,
+  public.portfolio_snapshots, public.fx_rates
+  to service_role;
+grant usage, select on sequence public.portfolio_snapshots_id_seq to service_role;
+
 -- 앱 토큰 검증 함수 (정책 없이 테이블을 직접 노출하지 않기 위한 SECURITY DEFINER)
 create or replace function public.app_token_ok(p_token text)
 returns boolean

@@ -4,7 +4,7 @@
 // - service_role로 kis_credentials / kis_tokens / portfolio_snapshots 접근
 // - 국내주식(TTTC8434R) + 해외주식(TTTS3012R, NASD/NYSE/AMEX) 통합 요약
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const REAL_BASE = "https://openapi.koreainvestment.com:9443";
 const MOCK_BASE = "https://openapivts.koreainvestment.com:29443";
