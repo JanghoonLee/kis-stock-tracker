@@ -256,8 +256,8 @@
 
   /* ---------- supabase ---------- */
   const sb = {
-    url: () => (localStorage.getItem(LS.url) || '').replace(/\/+$/, ''),
-    key: () => localStorage.getItem(LS.key) || '',
+    url: () => (localStorage.getItem(LS.url) || window.KIS_CONFIG?.supabaseUrl || '').replace(/\/+$/, ''),
+    key: () => localStorage.getItem(LS.key) || window.KIS_CONFIG?.supabaseAnonKey || '',
     token: () => localStorage.getItem(LS.token) || '',
     configured: () => !!(sb.url() && sb.key()),
   };
@@ -332,7 +332,9 @@
 
       if (!state.account?.has_kis) {
         useSample('KIS 키 미등록');
-        showAlert('KIS API 키를 등록하세요', '설정 → 한국투자증권 API에 App Key·App Secret·계좌번호를 넣으면 실제 잔고가 표시됩니다.');
+        if (sb.token()) {
+          showAlert('KIS API 키를 등록하세요', '설정 → 한국투자증권 API에 App Key·App Secret·계좌번호를 넣으면 실제 잔고가 표시됩니다.');
+        }
         return;
       }
 
@@ -745,21 +747,22 @@
     const cano = $('#cano').value.trim();
     const prdt = $('#prdtCd').value.trim();
     const looksMasked = kisKey.includes('•••') || kisKey.includes('****');
+    const hasExisting = !!state.account?.has_kis;
+    const newKey = kisKey && !looksMasked ? kisKey : '';
+    const shouldSendKis = (newKey && kisSecret && cano && prdt) || (hasExisting && (newKey || kisSecret || cano || prdt));
 
     const saveBtn = $('#saveBtn');
     saveBtn.disabled = true;
     try {
-      if ((kisKey && kisSecret && cano && prdt && !looksMasked) || (state.account?.has_kis && (kisSecret || cano || prdt))) {
+      if (shouldSendKis) {
         setMsg('KIS 키를 저장하는 중…');
         await callEdge('save_config', {
-          kis_app_key: looksMasked ? undefined : kisKey || undefined,
+          kis_app_key: newKey || undefined,
           kis_app_secret: kisSecret || undefined,
           cano: cano || undefined,
           acnt_prdt_cd: prdt || undefined,
           is_mock: formMode === 'mock',
         });
-      } else if (cano && prdt && state.account?.has_kis) {
-        await callEdge('save_config', { cano, acnt_prdt_cd: prdt, is_mock: formMode === 'mock' });
       }
       setMsg('저장했어요. 잔고를 불러오는 중…', 'ok');
       closeModal(el.settingsModal);
