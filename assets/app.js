@@ -137,6 +137,7 @@
       return {
         ...h,
         eval_amount: Math.round(evalAmt),
+        eval_local: h.market === 'US' ? Math.round(h.qty * h.price * 100) / 100 : Math.round(evalAmt),
         purchase_amount: Math.round(purchase),
         profit: Math.round(profit),
         profit_rate: purchase ? (profit / purchase) * 100 : 0,
