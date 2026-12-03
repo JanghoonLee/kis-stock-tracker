@@ -602,7 +602,6 @@
     el.holdingCount.textContent = String(list.length);
     el.holdingEmpty.classList.toggle('hidden', list.length > 0);
     if (!list.length) { el.holdingList.innerHTML = ''; return; }
-    const maxWeight = Math.max(...state.holdings.map((h) => h.weight || 0), 1);
     el.holdingList.innerHTML = list.map((h, i) => {
       const cls = trendClass(h.day_rate);
       const plCls = trendClass(h.profit);
@@ -622,7 +621,7 @@
           ${evalMain}
           <div class="h-pl ${plCls}">${fmtSigned(h.profit)} (${fmtPct(h.profit_rate)})</div>
         </div>
-        <div class="h-bar" aria-hidden="true"><i style="width:${Math.max(2, (h.weight / maxWeight) * 100).toFixed(1)}%"></i></div>
+        <div class="h-bar" aria-hidden="true"><i style="width:${Math.max(1.5, h.weight).toFixed(1)}%"></i></div>
         <div class="h-badge-row" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:6px">
           <span class="muted">비중 ${fmtNum(h.weight, 1)}%</span>
           <span class="badge ${cls}">${fmtPct(h.day_rate)}</span>
