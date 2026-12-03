@@ -454,7 +454,7 @@
     const wrap = svg.parentElement;
     const W = Math.max(260, Math.floor(wrap.clientWidth || 320));
     const H = 190;
-    const pad = { l: 6, r: 6, t: 16, b: 20 };
+    const pad = { l: 44, r: 10, t: 16, b: 22 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('preserveAspectRatio', 'none');
 
@@ -491,14 +491,14 @@
     const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
     const areaPath = `${linePath} L${coords[n - 1][0].toFixed(1)},${H - pad.b} L${coords[0][0].toFixed(1)},${H - pad.b} Z`;
 
-    // y 그리드 3줄
+    // 3~4개 y 그리드
     let grid = '';
     for (let i = 0; i < 3; i++) {
       const v = min + ((max - min) * (i + 0.5)) / 3;
       const y = yAt(v).toFixed(1);
       grid += `<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}"/>`;
       const label = isRate ? `${v.toFixed(1)}%` : compactKRW(v);
-      grid += `<text class="axis-label" x="${pad.l + 1}" y="${Number(y) - 3}">${esc(label)}</text>`;
+      grid += `<text class="axis-label" x="${pad.l - 6}" y="${Number(y) + 3}" text-anchor="end">${esc(label)}</text>`;
     }
 
     // x 라벨
