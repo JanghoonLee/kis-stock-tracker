@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="한국투자증권 Open API 잔고 기준 주식 등락·자산 추이 선형 차트">
+<title>내 잔고 · KIS Stock Tracker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b0d10'/><path d='M12 44 L24 32 L34 38 L52 18' fill='none' stroke='%23F04452' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 17 L9 11 L13 14 L21 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>내 잔고</h1>
+        <p id="brandSub">한국투자증권 · KIS Open API</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeBtn" class="icon-btn" aria-label="테마 전환" title="테마 전환">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.3A8.2 8.2 0 0 1 9.7 4a8.4 8.4 0 1 0 10.3 10.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="refreshBtn" class="icon-btn" aria-label="새로고침" title="잔고 새로고침">
+        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 11a8 8 0 1 0-2.3 6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M20 4.5V11h-6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" aria-label="설정" title="설정">
+        <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="previewBanner" class="banner hidden" role="status">
+    <div class="banner-text">
+      <strong>샘플 미리보기 모드</strong>
+      <span>실제 잔고를 보려면 <button class="linklike" id="bannerSetup">설정</button>에서 연결하세요.</span>
+    </div>
+    <button class="banner-x" id="bannerClose" aria-label="배너 닫기">×</button>
+  </div>
+
+  <div id="alertBanner" class="banner banner-warn hidden" role="alert">
+    <div class="banner-text"><strong id="alertTitle">연결 안내</strong><span id="alertBody"></span></div>
+    <button class="banner-x" id="alertClose" aria-label="닫기">×</button>
+  </div>
+
+  <main>
+    <section class="summary card" aria-label="자산 요약">
+      <div class="summary-head">
+        <span class="summary-label">총 평가금액</span>
+        <span id="accountChip" class="chip">샘플</span>
+      </div>
+      <div class="summary-value">
+        <span id="totalEval">—</span><span class="won">원</span>
+      </div>
+      <div class="summary-row">
+        <div class="summary-cell">
+          <span class="cell-label">오늘</span>
+          <span id="dayChange" class="cell-value flat">—</span>
+        </div>
+        <div class="summary-cell">
+          <span class="cell-label">누적 평가손익</span>
+          <span id="totalProfit" class="cell-value flat">—</span>
+        </div>
+        <div class="summary-cell">
+          <span class="cell-label">수익률</span>
+          <span id="profitRate" class="cell-value flat">—</span>
+        </div>
+      </div>
+      <div class="summary-foot">
+        <span id="updatedAt">기준 —</span>
+        <span id="cashInfo" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="chart-card card" aria-label="자산 추이 차트">
+      <div class="chart-head">
+        <div class="seg" role="tablist" aria-label="차트 값">
+          <button class="seg-btn active" data-metric="eval" role="tab" aria-selected="true">평가금액</button>
+          <button class="seg-btn" data-metric="rate" role="tab" aria-selected="false">수익률</button>
+        </div>
+        <div class="periods" role="group" aria-label="기간">
+          <button class="period-chip" data-period="today">오늘</button>
+          <button class="period-chip" data-period="week">1주</button>
+          <button class="period-chip active" data-period="month">1개월</button>
+          <button class="period-chip" data-period="all">전체</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="chart" viewBox="0 0 360 190" preserveAspectRatio="none" role="img" aria-label="자산 추이 선형 차트"></svg>
+        <div id="tooltip" class="tooltip hidden" role="status"></div>
+        <div id="chartEmpty" class="chart-empty hidden">아직 기록이 부족해요. 새로고침할 때마다 추이가 쌓입니다.</div>
+      </div>
+      <div class="chart-foot">
+        <span id="chartRange" class="muted">—</span>
+        <span id="chartDelta" class="chart-delta">—</span>
+      </div>
+    </section>
+
+    <section class="holdings" aria-label="보유 종목">
+      <div class="holdings-head">
+        <h2>보유 종목 <span id="holdingCount" class="count">0</span></h2>
+        <select id="sortSelect" aria-label="정렬">
+          <option value="weight">평가금액순</option>
+          <option value="dayrate">일간등락순</option>
+          <option value="profitrate">수익률순</option>
+        </select>
+      </div>
+      <div class="filters">
+        <div class="seg seg-sm" role="tablist" aria-label="시장 필터">
+          <button class="seg-btn active" data-market="all" role="tab" aria-selected="true">전체</button>
+          <button class="seg-btn" data-market="KR" role="tab" aria-selected="false">국내</button>
+          <button class="seg-btn" data-market="US" role="tab" aria-selected="false">해외</button>
+        </div>
+      </div>
+      <ul id="holdingList" class="holding-list"></ul>
+      <div id="holdingEmpty" class="empty hidden">표시할 종목이 없어요.</div>
+    </section>
+
+    <footer class="foot">
+      <p>시세는 한국투자증권 Open API 조회 시점 기준이며 투자 권유가 아닙니다.</p>
+      <p id="footVersion">KIS Stock Tracker · v1.0</p>
+    </footer>
+  </main>
+</div>
+
+<!-- 설정 모달 -->
+<div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="settingsTitle">설정</h2>
+      <button class="icon-btn" id="settingsClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="status-box" id="connStatus">연결 상태를 확인하는 중…</div>
+
+      <details class="group" id="supabaseGroup" open>
+        <summary>Supabase 연결</summary>
+        <label class="field">
+          <span>Project URL</span>
+          <input id="sbUrl" type="url" inputmode="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Anon Key</span>
+          <textarea id="sbKey" rows="2" placeholder="eyJhbGciOi…" autocomplete="off" spellcheck="false"></textarea>
+        </label>
+        <label class="field">
+          <span>앱 토큰 <em class="hint">처음 저장할 때 자동 생성됩니다</em></span>
+          <div class="inline">
+            <input id="appToken" type="text" placeholder="자동 생성" autocomplete="off" spellcheck="false">
+            <button type="button" class="mini-btn" id="genToken">새로 만들기</button>
+          </div>
+        </label>
+      </details>
+
+      <details class="group" id="kisGroup" open>
+        <summary>한국투자증권 API</summary>
+        <label class="field">
+          <span>App Key</span>
+          <input id="kisKey" type="text" placeholder="PS..." autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>App Secret</span>
+          <div class="inline">
+            <input id="kisSecret" type="password" placeholder="••••••••" autocomplete="off" spellcheck="false">
+            <button type="button" class="mini-btn" id="toggleSecret">보기</button>
+          </div>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>계좌번호 앞 8자리</span>
+            <input id="cano" type="text" inputmode="numeric" maxlength="8" placeholder="12345678" autocomplete="off">
+          </label>
+          <label class="field field-narrow">
+            <span>뒤 2자리</span>
+            <input id="prdtCd" type="text" inputmode="numeric" maxlength="2" placeholder="01" autocomplete="off">
+          </label>
+        </div>
+        <div class="field">
+          <span>계좌 구분</span>
+          <div class="seg seg-sm" role="tablist" aria-label="계좌 구분">
+            <button class="seg-btn active" data-mode="real" role="tab" aria-selected="true">실전투자</button>
+            <button class="seg-btn" data-mode="mock" role="tab" aria-selected="false">모의투자</button>
+          </div>
+        </div>
+        <p class="note">App Key·Secret·계좌번호는 Supabase Edge Function(서비스 롤)에만 저장되고 브라우저에는 남지 않아요. 키는 <a href="https://apiportal.koreainvestment.com" target="_blank" rel="noopener">KIS Developers</a>에서 발급합니다.</p>
+      </details>
+
+      <div id="settingsMsg" class="settings-msg hidden"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="testBtn">연결 테스트</button>
+      <button class="btn primary" id="saveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 종목 상세 시트 -->
+<div id="detailSheet" class="modal hidden" role="dialog" aria-modal="true" aria-label="종목 상세">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div id="detailBody"></div>
+    <button class="btn ghost full" data-close="1">닫기</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

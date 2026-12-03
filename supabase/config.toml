@@ -1,0 +1,5 @@
+# Supabase CLI 설정 (functions deploy 용)
+project_id = "kis-stock-tracker"
+
+[functions.kis-proxy]
+verify_jwt = false
